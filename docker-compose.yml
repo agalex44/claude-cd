@@ -1,0 +1,26 @@
+version: "3.8"
+services:
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: qdrant
+    restart: unless-stopped
+    ports:
+      - "6333:6333"
+    volumes:
+      - qdrant_storage:/qdrant/storage
+
+  orchestrator:
+    build:
+      context: ./orchestrator
+      dockerfile: Dockerfile
+    container_name: orchestrator
+    restart: on-failure
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./orchestrator/local.env
+    depends_on:
+      - qdrant
+
+volumes:
+  qdrant_storage:
